@@ -1,0 +1,7 @@
+medication,encoded_value,female_risk_multiplier
+Sertraline,0,1.8
+Warfarin,1,1.6
+Digoxin,2,1.9
+Propranolol,3,1.4
+Acetaminophen,4,1.3
+Zolpidem,5,2.2

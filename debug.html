@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+        .test { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .loading { background-color: #fff3cd; border-color: #ffeaa7; }
+        button { padding: 10px 20px; margin: 10px 5px; border: none; border-radius: 5px; cursor: pointer; }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-success { background-color: #28a745; color: white; }
+    </style>
+</head>
+<body>
+    <h1>🔧 API Debug Test</h1>
+    <p>This page tests API connectivity to help diagnose timeout issues.</p>
+    
+    <button class="btn-primary" onclick="testHealth()">Test Health Endpoint</button>
+    <button class="btn-success" onclick="testPrediction()">Test Prediction Endpoint</button>
+    
+    <div id="results"></div>
+
+    <script>
+        function addResult(title, status, message, details = '') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test ${status}`;
+            div.innerHTML = `
+                <h3>${title}</h3>
+                <p><strong>Status:</strong> ${message}</p>
+                ${details ? `<p><strong>Details:</strong> ${details}</p>` : ''}
+                <p><strong>Time:</strong> ${new Date().toLocaleTimeString()}</p>
+            `;
+            results.appendChild(div);
+        }
+
+        async function testHealth() {
+            addResult('Health Check', 'loading', 'Testing...', 'Checking /health endpoint');
+            
+            try {
+                const startTime = Date.now();
+                const response = await fetch('/health');
+                const endTime = Date.now();
+                const data = await response.json();
+                
+                if (response.ok) {
+                    addResult('Health Check', 'success', 
+                        `✅ Success (${endTime - startTime}ms)`, 
+                        `Backend Status: ${data.backend_status}, Service: ${data.service}`);
+                } else {
+                    addResult('Health Check', 'error', 
+                        `❌ Failed with status ${response.status}`, 
+                        JSON.stringify(data));
+                }
+            } catch (error) {
+                addResult('Health Check', 'error', 
+                    `❌ Connection Error`, 
+                    error.message);
+            }
+        }
+
+        async function testPrediction() {
+            addResult('Prediction Test', 'loading', 'Testing...', 'Sending test prediction request');
+            
+            try {
+                const startTime = Date.now();
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        gender: 'Female',
+                        age: 30,
+                        medication: 'Sertraline',
+                        dose: 50,
+                        duration: 30
+                    })
+                });
+                const endTime = Date.now();
+                const data = await response.json();
+                
+                if (response.ok) {
+                    addResult('Prediction Test', 'success', 
+                        `✅ Success (${endTime - startTime}ms)`, 
+                        `Risk: ${data.prediction.risk_label}, Probability: ${data.prediction.risk_probability}`);
+                } else {
+                    addResult('Prediction Test', 'error', 
+                        `❌ Failed with status ${response.status}`, 
+                        JSON.stringify(data));
+                }
+            } catch (error) {
+                addResult('Prediction Test', 'error', 
+                    `❌ Connection Error`, 
+                    error.message);
+            }
+        }
+
+        // Auto-test on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(testHealth, 1000);
+        });
+    </script>
+</body>
+</html>
